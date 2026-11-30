@@ -38,6 +38,7 @@ class CartItemsComponent extends Component {
     document.addEventListener(ThemeEvents.cartUpdate, this.#handleCartUpdate);
     document.addEventListener(ThemeEvents.discountUpdate, this.handleDiscountUpdate);
     document.addEventListener(ThemeEvents.quantitySelectorUpdate, this.#debouncedOnChange);
+    document.addEventListener('dikado:cart-transaction-complete', this.#handleTransactionComplete);
   }
 
   disconnectedCallback() {
@@ -45,7 +46,13 @@ class CartItemsComponent extends Component {
 
     document.removeEventListener(ThemeEvents.cartUpdate, this.#handleCartUpdate);
     document.removeEventListener(ThemeEvents.quantitySelectorUpdate, this.#debouncedOnChange);
+    document.removeEventListener('dikado:cart-transaction-complete', this.#handleTransactionComplete);
   }
+
+  #handleTransactionComplete = (event) => {
+    const html = event.detail?.sections?.[this.sectionId];
+    if (html) morphSection(this.sectionId, html, this.isDrawer ? 'hydration' : 'full');
+  };
 
   /**
    * Handles QuantitySelectorUpdateEvent change event.

@@ -71,6 +71,7 @@
     dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
     dialog.addEventListener('close', reset);
     viewport.addEventListener('wheel', function (event) {
+      if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
       state.zoom = Math.max(1, Math.min(4, state.zoom * (event.deltaY < 0 ? 1.12 : 0.89)));
       if (state.zoom === 1) { state.x = 0; state.y = 0; }
@@ -220,6 +221,7 @@
           var url = side === 'back' ? design.back_url : design.front_url;
           if (!url) { button.hidden = true; return; }
           previewUrls.set(button, url);
+          button.hidden = false;
           button.disabled = false;
         });
         node.removeAttribute('data-design-error');

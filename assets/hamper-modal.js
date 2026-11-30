@@ -373,8 +373,14 @@
           await window.CartCheckoutSelection.prepare();
         }
         var cart = await request('cart.js', { headers: { Accept: 'application/json' } });
-        var currentKeys = new Set(cart.items.map(function (item) { return item.key; }));
-        for (var selectedKey of this.selected) if (!currentKeys.has(selectedKey)) throw new Error('Your cart changed. Please reopen the hamper configurator.');
+        this.selected = new Set(cart.items.filter(function (item) {
+          var properties = item.properties || {};
+          return properties._item_type !== 'print_fee' && properties._hamper_role !== 'packaging';
+        }).map(function (item) { return item.key; }));
+        if (!this.selected.size) throw new Error('Produk hamper yang dipilih sudah tidak tersedia. Silakan buka ulang konfigurator.');
+        if (window.CartCheckoutSelection && typeof window.CartCheckoutSelection.rebaseSelectedCart === 'function') {
+          window.CartCheckoutSelection.rebaseSelectedCart(cart);
+        }
         var id = this.hamperId();
         var changes = [];
         cart.items.forEach(function (item) {
@@ -404,6 +410,14 @@
         } else {
           for (var j = 0; j < packagingLines.length; j++) await post('cart/change.js', { id: packagingLines[j].key, quantity: 0 });
           await post('cart/add.js', { items: [{ id: this.config.packaging.variantId, quantity: 1, properties: packagingProps }] });
+        }
+        cart = await request('cart.js', { headers: { Accept: 'application/json' } });
+        this.selected = new Set(cart.items.filter(function (item) {
+          var properties = item.properties || {};
+          return properties._item_type !== 'print_fee' && properties._hamper_role !== 'packaging';
+        }).map(function (item) { return item.key; }));
+        if (window.CartCheckoutSelection && typeof window.CartCheckoutSelection.rebaseSelectedCart === 'function') {
+          window.CartCheckoutSelection.rebaseSelectedCart(cart);
         }
         this.setProcessing(false);
         await this.continueCheckout();

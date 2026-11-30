@@ -206,6 +206,9 @@
                       </li>
                     {% endfor %}
                   </ul>
+                  <small class="cart-primary-typography" data-voucher-revalidation-note hidden>
+                    Voucher akan dicek kembali saat checkout.
+                  </small>
                 </cart-discount-component>
               </div>
             </div>
@@ -595,6 +598,20 @@
 
   .cart-discount__error-text {
     margin-block-start: var(--margin-3xs);
+  }
+
+  [name='checkout'][data-voucher-checkout-loading] {
+    font-size: 0;
+    position: relative;
+  }
+
+  [name='checkout'][data-voucher-checkout-loading]::after {
+    content: 'Memeriksa voucher…';
+    font-size: 1.4rem;
+    inset: 50% auto auto 50%;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
   }
 
   .cart-discount__summary {
